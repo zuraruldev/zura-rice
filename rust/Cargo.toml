@@ -1,0 +1,6 @@
+[workspace]
+members = ["thumbnails"]
+resolver = "3"
+
+[profile.release]
+strip = true

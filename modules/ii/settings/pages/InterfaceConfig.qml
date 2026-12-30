@@ -1,0 +1,928 @@
+import QtQuick
+import QtQuick.Layouts
+import qs
+import qs.services
+import qs.modules.common
+import qs.modules.common.widgets
+
+ContentPage {
+    id: page
+    forceWidth: true
+
+    ColumnLayout {
+        id: mainLayout 
+        Layout.fillWidth: true   
+        Layout.fillHeight: true
+        spacing: 20
+
+        ContentSection {
+            icon: "motion_mode"
+            shape: MaterialShape.Shape.Cookie6Sided
+            title: Translation.tr("Transparency")
+            GroupedList {
+                ConfigSwitch {
+                    buttonIcon: "check"
+                    text: Translation.tr("Enable")
+                    checked: Config.options.appearance.transparency.enable
+                    onCheckedChanged: { Config.options.appearance.transparency.enable = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "auto_awesome"
+                    text: Translation.tr("Automatic (from wallpaper)")
+                    checked: Config.options.appearance.transparency.automatic
+                    enabled: Config.options.appearance.transparency.enable
+                    onCheckedChanged: { Config.options.appearance.transparency.automatic = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "water_drop"
+                    text: Translation.tr("Glassy UI")
+                    checked: Config.options.background.widgets.glass.enable
+                    onCheckedChanged: { Config.options.background.widgets.glass.enable = checked }
+                }
+                ConfigSlider {
+                    buttonIcon: "layers"
+                    text: Translation.tr("Background")
+                    enabled: Config.options.appearance.transparency.enable
+                            && !Config.options.appearance.transparency.automatic
+                    from: 0; to: 0.6
+                    stopIndicatorValues: [0.11]
+                    value: Config.options.appearance.transparency.backgroundTransparency
+                    onValueChanged: {
+                        Config.options.appearance.transparency.backgroundTransparency = value
+                    }
+                }
+                ConfigSlider {
+                    buttonIcon: "opacity"
+                    text: Translation.tr("Content")
+                    enabled: Config.options.appearance.transparency.enable
+                            && !Config.options.appearance.transparency.automatic
+                    from: 0; to: 1
+                    stopIndicatorValues: [0.57]
+                    value: Config.options.appearance.transparency.contentTransparency 
+                    onValueChanged: {
+                        Config.options.appearance.transparency.contentTransparency = value  
+                    }
+                }
+            }
+        }
+
+        ContentSection {
+            icon: "settings"
+            shape: MaterialShape.Shape.SoftBurst
+            title: Translation.tr("Settings Panel")
+            GroupedList {
+                ConfigSelectionArray {
+                    text: Translation.tr("Style")
+                    icon: "style"
+                    currentValue: Config.options.settings.style
+                    onSelected: newValue => { Config.options.settings.style = newValue }
+                    options: [
+                        { displayName: Translation.tr("Default"), icon: "settings_panorama", value: "default" },
+                        { displayName: Translation.tr("Minimal"), icon: "settings_heart", value: "minimal" },
+                        { displayName: Translation.tr("Dashboard"), icon: "dashboard", value: "dashboard" }
+                    ]
+                }
+                ConfigSelectionArray {
+                    enabled: Config.options.settings.style === "dashboard"
+                    text: Translation.tr("Dashboard animation speed")
+                    icon: "speed"
+                    currentValue: Config.options.settings.animationSpeed
+                    onSelected: newValue => { Config.options.settings.animationSpeed = newValue }
+                    options: [
+                        { displayName: "1x", icon: "slow_motion_video", value: 1 },
+                        { displayName: "1.5x", icon: "play_arrow", value: 1.5 },
+                        { displayName: "2x", icon: "fast_forward", value: 2 },
+                        { displayName: "3x", icon: "bolt", value: 3 }
+                    ]
+                }
+                ConfigSpinBox {
+                    icon: "border_style"
+                    text: Translation.tr("Border width")
+                    value: Config.options.settings.borderSize
+                    from: 0
+                    to: 10
+                    stepSize: 1
+                    onValueChanged: { Config.options.settings.borderSize = value }
+                }
+                ColorSelectionArray {
+                    icon: "format_paint"
+                    text: Translation.tr("Border Color")
+                    options: ["primary", "secondary", "tertiary", "primaryContainer", "secondaryContainer", "tertiaryContainer", "layer0Border"]
+                    currentValue: Config.options.settings.borderColor 
+                    onSelected: newValue => {
+                        Config.options.settings.borderColor = newValue
+                    }
+                }
+            } 
+        }
+
+        ContentSection {
+            icon: "splitscreen_left"
+            shape: MaterialShape.Shape.Clover4Leaf
+            title: Translation.tr("Left Sidebar")
+
+            GroupedList {
+                ConfigSwitch {
+                    buttonIcon: "music_note_2"
+                    text: Translation.tr("Media Player")
+                    checked: Config.options.sidebar.media.enable
+                    onCheckedChanged: { Config.options.sidebar.media.enable = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "radio_button_partial"
+                    text: Translation.tr("Follow Album Colors")
+                    checked: Config.options.sidebar.media.artColors
+                    onCheckedChanged: { Config.options.sidebar.media.artColors = checked }
+                }
+            }
+        }
+
+        ContentSection {
+            icon: "splitscreen_right"
+            shape: MaterialShape.Shape.Slanted
+            title: Translation.tr("Right Sidebar")
+
+            GroupedList {
+                ConfigSwitch {
+                    buttonIcon: "planner_banner_ad_pt"
+                    text: Translation.tr('Banner')
+                    checked: Config.options.sidebar.banner
+                    onCheckedChanged: {
+                        Config.options.sidebar.banner = checked;
+                    }
+                }
+
+                ConfigSwitch {
+                    buttonIcon: "bottom_navigation"
+                    text: Translation.tr('Bottom Group')
+                    checked: Config.options.sidebar.bottomGroup
+                    onCheckedChanged: {
+                        Config.options.sidebar.bottomGroup = checked;
+                    }
+                }
+
+                ConfigSwitch {
+                    buttonIcon: "music_note"
+                    text: Translation.tr('Media Player')
+                    checked: Config.options.sidebar.mediaPlayer
+                    onCheckedChanged: {
+                        Config.options.sidebar.mediaPlayer = checked;
+                    }
+                }
+
+                ConfigSwitch {
+                    buttonIcon: "memory"
+                    text: Translation.tr('Keep right sidebar loaded')
+                    checked: Config.options.sidebar.keepRightSidebarLoaded
+                    onCheckedChanged: {
+                        Config.options.sidebar.keepRightSidebarLoaded = checked;
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Quick toggles")
+                GroupedList {
+                    ConfigSelectionArray {
+                        text: Translation.tr("Style")
+                        icon: "toggle_on"
+                        Layout.fillWidth: false
+                        currentValue: Config.options.sidebar.quickToggles.style
+                        onSelected: newValue => {
+                            Config.options.sidebar.quickToggles.style = newValue;
+                        }
+                        options: [
+                            {
+                                displayName: Translation.tr("Classic"),
+                                icon: "password_2",
+                                value: "classic"
+                            },
+                            {
+                                displayName: Translation.tr("Android"),
+                                icon: "action_key",
+                                value: "android"
+                            }
+                        ]
+                    }
+                    ConfigSpinBox {
+                        enabled: Config.options.sidebar.quickToggles.style === "android"
+                        icon: "add_column_left"
+                        text: Translation.tr("Columns")
+                        value: Config.options.sidebar.quickToggles.android.columns
+                        from: 1
+                        to: 8
+                        stepSize: 1
+                        onValueChanged: {
+                            Config.options.sidebar.quickToggles.android.columns = value;
+                        }
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Sliders")
+                GroupedList {
+                    ConfigSwitch {
+                        buttonIcon: "check"
+                        text: Translation.tr("Enable")
+                        checked: Config.options.sidebar.quickSliders.enable
+                        onCheckedChanged: {
+                            Config.options.sidebar.quickSliders.enable = checked;
+                        }
+                    }
+
+                    ConfigSwitch {
+                        buttonIcon: "brightness_6"
+                        text: Translation.tr("Brightness")
+                        enabled: Config.options.sidebar.quickSliders.enable
+                        checked: Config.options.sidebar.quickSliders.showBrightness
+                        onCheckedChanged: {
+                            Config.options.sidebar.quickSliders.showBrightness = checked;
+                        }
+                    }
+
+                    ConfigSwitch {
+                        buttonIcon: "volume_up"
+                        text: Translation.tr("Volume")
+                        enabled: Config.options.sidebar.quickSliders.enable
+                        checked: Config.options.sidebar.quickSliders.showVolume
+                        onCheckedChanged: {
+                            Config.options.sidebar.quickSliders.showVolume = checked;
+                        }
+                    }
+
+                    ConfigSwitch {
+                        buttonIcon: "mic"
+                        text: Translation.tr("Microphone")
+                        enabled: Config.options.sidebar.quickSliders.enable
+                        checked: Config.options.sidebar.quickSliders.showMic
+                        onCheckedChanged: {
+                            Config.options.sidebar.quickSliders.showMic = checked;
+                        }
+                    }
+                }
+            }
+        }
+
+        ContentSection {
+            icon: "screenshot_frame_2"
+            shape: MaterialShape.Shape.Gem
+            title: Translation.tr("Hot Corners")
+
+            ContentSubsection {
+                title: Translation.tr("Top")
+
+                GroupedList {
+                    ConfigSwitch {
+                        buttonIcon: "check"
+                        text: Translation.tr("Enable")
+                        checked: Config.options.sidebar.cornerOpen.enable
+                        onCheckedChanged: { Config.options.sidebar.cornerOpen.enable = checked }
+                    }
+                    ConfigSwitch {
+                        buttonIcon: "highlight_mouse_cursor"
+                        text: Translation.tr("Hover to trigger")
+                        checked: Config.options.sidebar.cornerOpen.clickless
+                        onCheckedChanged: { Config.options.sidebar.cornerOpen.clickless = checked }
+                    }
+                    ConfigSwitch {
+                        buttonIcon: "vertical_align_bottom"
+                        text: Translation.tr("Place at bottom")
+                        checked: Config.options.sidebar.cornerOpen.bottom
+                        onCheckedChanged: { Config.options.sidebar.cornerOpen.bottom = checked }
+                    }
+                    ConfigSwitch {
+                        buttonIcon: "unfold_more_double"
+                        text: Translation.tr("Value scroll")
+                        checked: Config.options.sidebar.cornerOpen.valueScroll
+                        onCheckedChanged: { Config.options.sidebar.cornerOpen.valueScroll = checked }
+                    }
+                    ConfigSwitch {
+                        buttonIcon: "visibility"
+                        text: Translation.tr("Visualize region")
+                        checked: Config.options.sidebar.cornerOpen.visualize
+                        onCheckedChanged: { Config.options.sidebar.cornerOpen.visualize = checked }
+                    }
+                    ConfigSwitch {
+                        enabled: Config.options.sidebar.cornerOpen.clickless
+                        buttonIcon: "ads_click"
+                        text: Translation.tr("Force hover at absolute corner")
+                        checked: Config.options.sidebar.cornerOpen.clicklessCornerEnd
+                        onCheckedChanged: { Config.options.sidebar.cornerOpen.clicklessCornerEnd = checked }
+                    }
+                    ConfigSpinBox {
+                        enabled: Config.options.sidebar.cornerOpen.clickless
+                        icon: "arrow_cool_down"
+                        text: Translation.tr("Vertical offset")
+                        value: Config.options.sidebar.cornerOpen.clicklessCornerVerticalOffset
+                        from: 0; to: 20; stepSize: 1
+                        onValueChanged: { Config.options.sidebar.cornerOpen.clicklessCornerVerticalOffset = value }
+                    }
+                    ConfigSpinBox {
+                        icon: "arrow_range"
+                        text: Translation.tr("Region width")
+                        value: Config.options.sidebar.cornerOpen.cornerRegionWidth
+                        from: 1; to: 300; stepSize: 1
+                        onValueChanged: { Config.options.sidebar.cornerOpen.cornerRegionWidth = value }
+                    }
+                    ConfigSpinBox {
+                        icon: "height"
+                        text: Translation.tr("Region height")
+                        value: Config.options.sidebar.cornerOpen.cornerRegionHeight
+                        from: 1; to: 300; stepSize: 1
+                        onValueChanged: { Config.options.sidebar.cornerOpen.cornerRegionHeight = value }
+                    }
+                }
+            }
+            ContentSubsection {
+                title: Translation.tr("Bottom")
+                GroupedList {
+                    ConfigComboBox {
+                        Layout.fillWidth: true
+                        buttonIcon: "position_bottom_left"
+                        text: Translation.tr("Bottom-left")
+                        textRole: "displayName"
+                        fieldWidth: 50
+                        model: GlobalStates.hotCornerOptions
+                        currentValue: Config.options.sidebar.cornerOpen.bottomLeftAction
+                        onSelected: newValue => { Config.options.sidebar.cornerOpen.bottomLeftAction = newValue }
+                    }
+                    ConfigComboBox {
+                        Layout.fillWidth: true
+                        buttonIcon: "position_bottom_right"
+                        text: Translation.tr("Bottom-right")
+                        textRole: "displayName"
+                        fieldWidth: 55
+                        model: GlobalStates.hotCornerOptions
+                        currentValue: Config.options.sidebar.cornerOpen.bottomRightAction
+                        onSelected: newValue => { Config.options.sidebar.cornerOpen.bottomRightAction = newValue }
+                    }
+                }
+            }
+        }
+    
+        ContentSection { // I see that for many the overview is important, I put it first why not
+            visible: WM.compositor !== "niri"
+            icon: "overview_key"
+            shape: MaterialShape.Shape.Gem
+            title: Translation.tr("Overview")
+
+            GroupedList {
+                ConfigSwitch {
+                    buttonIcon: "check"
+                    text: Translation.tr("Enable")
+                    checked: Config.options.overview.enable
+                    onCheckedChanged: {
+                        Config.options.overview.enable = checked;
+                    }
+                }
+                ConfigSwitch {
+                    buttonIcon: "center_focus_strong"
+                    text: Translation.tr("Center icons")
+                    checked: Config.options.overview.centerIcons
+                    onCheckedChanged: {
+                        Config.options.overview.centerIcons = checked;
+                    }
+                }
+                ConfigSpinBox {
+                    icon: "loupe"
+                    text: Translation.tr("Scale (%)")
+                    value: Config.options.overview.scale * 100
+                    from: 1
+                    to: 100
+                    stepSize: 1
+                    onValueChanged: {
+                        Config.options.overview.scale = value / 100;
+                    }
+                }
+                ConfigSelectionArray {
+                    text: Translation.tr("Style")
+                    icon: "style"
+                    currentValue: Config.options.overview.style
+                    onSelected: newValue => {
+                        Config.options.overview.style = newValue
+                    }
+                    options: [
+                        {
+                            displayName: Translation.tr("Default"),
+                            icon: "grid_on",
+                            value: "default"
+                        },
+                        {
+                            displayName: Translation.tr("Niri Like"),
+                            icon: "mobiledata_arrows",
+                            value: "niri"
+                        }
+                    ]
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Default Settings")
+                visible: Config.options.overview.style !== "niri"
+
+                GroupedList {
+                    visible: Config.options.overview.style !== "niri"
+                    ConfigRow {
+                        uniform: true
+                        visible: Config.options.overview.style !== "niri"
+                        ConfigSpinBox {
+                            icon: "splitscreen_bottom"
+                            text: Translation.tr("Rows")
+                            value: Config.options.overview.rows
+                            from: 1
+                            to: 20
+                            stepSize: 1
+                            onValueChanged: {
+                                Config.options.overview.rows = value;
+                            }
+                        }
+                        ConfigSpinBox {
+                            icon: "splitscreen_right"
+                            text: Translation.tr("Columns")
+                            value: Config.options.overview.columns
+                            from: 1
+                            to: 20
+                            stepSize: 1
+                            onValueChanged: {
+                                Config.options.overview.columns = value;
+                            }
+                        }
+                    }
+
+                    ConfigRow {
+                        uniform: true
+                        visible: Config.options.overview.style !== "niri"
+                        Layout.alignment: Qt.AlignHCenter
+                        Layout.leftMargin: 24
+                        ConfigSelectionArray {
+                            Layout.alignment: Qt.AlignHCenter
+                            currentValue: Config.options.overview.orderRightLeft
+                            onSelected: newValue => {
+                                Config.options.overview.orderRightLeft = newValue
+                            }
+                            options: [
+                                {
+                                    displayName: Translation.tr("Left to right"),
+                                    icon: "arrow_forward",
+                                    value: 0
+                                },
+                                {
+                                    displayName: Translation.tr("Right to left"),
+                                    icon: "arrow_back",
+                                    value: 1
+                                }
+                            ]
+                        }
+                        ConfigSelectionArray {
+                            Layout.alignment: Qt.AlignHCenter
+                            currentValue: Config.options.overview.orderBottomUp
+                            onSelected: newValue => {
+                                Config.options.overview.orderBottomUp = newValue
+                            }
+                            options: [
+                                {
+                                    displayName: Translation.tr("Top-down"),
+                                    icon: "arrow_downward",
+                                    value: 0
+                                },
+                                {
+                                    displayName: Translation.tr("Bottom-up"),
+                                    icon: "arrow_upward",
+                                    value: 1
+                                }
+                            ]
+                        }
+                    }
+                }
+            }
+        }
+
+        ContentSection {
+            icon: "lock"
+            title: Translation.tr("Lock screen")
+            shape: MaterialShape.Shape.Pentagon
+
+            GroupedList {
+                ConfigSwitch {
+                    buttonIcon: "water_drop"
+                    text: Translation.tr("Use Hyprlock (instead of Quickshell)")
+                    checked: Config.options.lock.useHyprlock
+                    onCheckedChanged: { Config.options.lock.useHyprlock = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "account_circle"
+                    text: Translation.tr("Launch on startup")
+                    checked: Config.options.lock.launchOnStartup
+                    onCheckedChanged: { Config.options.lock.launchOnStartup = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "widgets"
+                    enabled: WM.compositor !== "niri"
+                    text: Translation.tr("Show Widgets")
+                    checked: Config.options.lock.showWidgets
+                    onCheckedChanged: { Config.options.lock.showWidgets = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "tools_installation_kit"
+                    text: Translation.tr("Show Toolbars")
+                    checked: Config.options.lock.showToolbars
+                    onCheckedChanged: { Config.options.lock.showToolbars = checked }
+                }
+                ConfigSwitch {
+                    buttonIcon: "music_note"
+                    enabled: Config.options.lock.showToolbars
+                    text: Translation.tr("Show media player info")
+                    checked: Config.options.lock.showMedia
+                    onCheckedChanged: { Config.options.lock.showMedia = checked }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Security")
+                GroupedList {
+                    ConfigSwitch {
+                        buttonIcon: "settings_power"
+                        text: Translation.tr("Require password to power off/restart")
+                        checked: Config.options.lock.security.requirePasswordToPower
+                        onCheckedChanged: { Config.options.lock.security.requirePasswordToPower = checked }
+                    }
+                    ConfigSwitch {
+                        buttonIcon: "key_vertical"
+                        text: Translation.tr("Also unlock keyring")
+                        checked: Config.options.lock.security.unlockKeyring
+                        onCheckedChanged: { Config.options.lock.security.unlockKeyring = checked }
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Style: General")
+                GroupedList {
+                    ConfigSwitch {
+                        buttonIcon: "center_focus_weak"
+                        text: Translation.tr("Center clock")
+                        checked: Config.options.lock.centerClock
+                        onCheckedChanged: { Config.options.lock.centerClock = checked }
+                    }
+                    ConfigSwitch {
+                        buttonIcon: "info"
+                        text: Translation.tr('Show "Locked" text')
+                        checked: Config.options.lock.showLockedText
+                        onCheckedChanged: { Config.options.lock.showLockedText = checked }
+                    }
+                    ConfigSwitch {
+                        buttonIcon: "shapes"
+                        text: Translation.tr("Use varying shapes for password characters")
+                        checked: Config.options.lock.materialShapeChars
+                        onCheckedChanged: { Config.options.lock.materialShapeChars = checked }
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Style: Blurred")
+                GroupedList {
+                    ConfigSwitch {
+                        buttonIcon: "blur_on"
+                        text: Translation.tr("Enable blur")
+                        checked: Config.options.lock.blur.enable
+                        onCheckedChanged: { Config.options.lock.blur.enable = checked }
+                    }
+                    ConfigSpinBox {
+                        icon: "deblur"
+                        text: Translation.tr("Samples")
+                        value: Config.options.lock.blur.size
+                        from: 20; to: 200; stepSize: 10
+                        onValueChanged: { Config.options.lock.blur.size = value }
+                    }
+                    ConfigSpinBox {
+                        icon: "loupe"
+                        text: Translation.tr("Extra wallpaper zoom (%)")
+                        value: Config.options.lock.blur.extraZoom * 100
+                        from: 1; to: 150; stepSize: 2
+                        onValueChanged: { Config.options.lock.blur.extraZoom = value / 100 }
+                    }
+                }
+            }
+        }
+
+        ContentSection {
+            icon: "select_window"
+            shape: MaterialShape.Shape.SoftBurst
+            title: Translation.tr("Overlay")
+
+            GroupedList {
+                ConfigSwitch {
+                    buttonIcon: "high_density"
+                    text: Translation.tr("Enable opening zoom animation")
+                    checked: Config.options.overlay.openingZoomAnimation
+                    onCheckedChanged: {
+                        Config.options.overlay.openingZoomAnimation = checked;
+                    }
+                }
+                ConfigSwitch {
+                    buttonIcon: "texture"
+                    text: Translation.tr("Darken screen")
+                    checked: Config.options.overlay.darkenScreen
+                    onCheckedChanged: {
+                        Config.options.overlay.darkenScreen = checked;
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Floating Image")
+                GroupedList {
+                    ConfigTextArea {
+                        id: floatingImageSourceField
+                        Layout.fillWidth: true
+                        fieldWidth: 430
+                        buttonIcon: "imagesmode"
+                        text: Translation.tr("Image source")
+                        value: Config.options.overlay.floatingImage.imageSource
+                        onValueChanged: {
+                            floatingImageSourceDebounceTimer.restart();
+                        }
+
+                        Timer {
+                            id: floatingImageSourceDebounceTimer
+                            interval: 1000
+                            repeat: false
+                            onTriggered: {
+                                Config.options.overlay.floatingImage.imageSource = floatingImageSourceField.value;
+                            }
+                        }
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Crosshair")
+
+                Rectangle {
+                    id: crosshairCard
+                    Layout.fillWidth: true
+                    implicitHeight: crosshairCol.implicitHeight + 28
+                    radius: Appearance.rounding.normal
+                    color: Appearance.colors.colLayer1
+
+                    ColumnLayout {
+                        id: crosshairCol
+                        anchors { fill: parent; margins: 14 }
+                        spacing: 8
+
+                        ConfigTextArea {
+                            id: crosshairCodeField
+                            Layout.fillWidth: true
+                            buttonIcon: "point_scan"
+                            text: Translation.tr("Crosshair code")
+                            placeholderText: Translation.tr("Crosshair code (in Valorant's format)")
+                            value: Config.options.crosshair.code
+                            onValueChanged: {
+                                crosshairCodeDebounceTimer.restart();
+                            }
+
+                            Timer {
+                                id: crosshairCodeDebounceTimer
+                                interval: 1000
+                                repeat: false
+                                onTriggered: {
+                                    Config.options.crosshair.code = crosshairCodeField.value;
+                                }
+                            }
+                        }
+                        
+                        RowLayout {
+                            Layout.fillWidth: true
+                            StyledText {
+                                Layout.leftMargin: 8
+                                Layout.fillWidth: true
+                                text: Translation.tr("Press Super+G to open the overlay and pin the crosshair")
+                                font.pixelSize: Appearance.font.pixelSize.smaller
+                                color: Appearance.colors.colSubtext
+                                wrapMode: Text.Wrap
+                            }
+                            RippleButtonWithIcon {
+                                id: editorButton
+                                Layout.fillWidth: true
+                                Layout.rightMargin: 6
+                                Layout.preferredHeight: 40
+                                buttonRadius: Appearance.rounding.normal
+                                materialIcon: "open_in_new"
+                                mainText: Translation.tr("Open editor")
+                                onClicked: {
+                                    Qt.openUrlExternally(`https://www.vcrdb.net/builder?c=${Config.options.crosshair.code}`);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+
+        ContentSection {
+            icon: "screenshot_frame_2"
+            shape: MaterialShape.Shape.PuffyDiamond
+            title: Translation.tr("Region selector (screen snipping/Google Lens)")
+
+            ContentSubsection {
+                title: Translation.tr("Hint target regions")
+                GroupedList {
+                    ConfigSwitch {
+                        buttonIcon: "select_window"
+                        text: Translation.tr('Windows')
+                        checked: Config.options.regionSelector.targetRegions.windows
+                        onCheckedChanged: {
+                            Config.options.regionSelector.targetRegions.windows = checked;
+                        }
+                    }
+                    ConfigSwitch {
+                        buttonIcon: "right_panel_open"
+                        text: Translation.tr('Layers')
+                        checked: Config.options.regionSelector.targetRegions.layers
+                        onCheckedChanged: {
+                            Config.options.regionSelector.targetRegions.layers = checked;
+                        }
+                    }
+                    ConfigSwitch {
+                        buttonIcon: "nearby"
+                        text: Translation.tr('Content')
+                        checked: Config.options.regionSelector.targetRegions.content
+                        onCheckedChanged: {
+                            Config.options.regionSelector.targetRegions.content = checked;
+                        }
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Google Lens")
+                    
+                GroupedList {
+                    ConfigSelectionArray {
+                        text: Translation.tr("Selection Type")
+                        icon: "ink_selection"
+                        currentValue: Config.options.search.imageSearch.useCircleSelection ? "circle" : "rectangles"
+                        onSelected: newValue => {
+                            Config.options.search.imageSearch.useCircleSelection = (newValue === "circle");
+                        }
+                        options: [
+                            { icon: "activity_zone", value: "rectangles", displayName: Translation.tr("Rectangular selection") },
+                            { icon: "gesture", value: "circle", displayName: Translation.tr("Circle to Search") }
+                        ]
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Rectangular selection")
+                GroupedList {
+                    ConfigSwitch {
+                        buttonIcon: "point_scan"
+                        text: Translation.tr("Show aim lines")
+                        checked: Config.options.regionSelector.rect.showAimLines
+                        onCheckedChanged: {
+                            Config.options.regionSelector.rect.showAimLines = checked;
+                        }
+                    }
+                }
+            }
+
+            ContentSubsection {
+                title: Translation.tr("Circle selection")
+
+                GroupedList {
+                    ConfigSpinBox {
+                        icon: "eraser_size_3"
+                        text: Translation.tr("Stroke width")
+                        value: Config.options.regionSelector.circle.strokeWidth
+                        from: 1
+                        to: 20
+                        stepSize: 1
+                        onValueChanged: {
+                            Config.options.regionSelector.circle.strokeWidth = value;
+                        }
+                    }
+
+                    ConfigSpinBox {
+                        icon: "screenshot_frame_2"
+                        text: Translation.tr("Padding")
+                        value: Config.options.regionSelector.circle.padding
+                        from: 0
+                        to: 100
+                        stepSize: 5
+                        onValueChanged: {
+                            Config.options.regionSelector.circle.padding = value;
+                        }
+                    }
+                }
+            }
+        }
+
+        ContentSection {
+            icon: "voting_chip"
+            shape: MaterialShape.Shape.Sunny
+            title: Translation.tr("On-screen display")
+            GroupedList {
+                ConfigSpinBox {
+                    icon: "av_timer"
+                    text: Translation.tr("Timeout (ms)")
+                    value: Config.options.osd.timeout
+                    from: 100
+                    to: 3000
+                    stepSize: 100
+                    onValueChanged: {
+                        Config.options.osd.timeout = value;
+                    }
+                }
+            }
+        }
+
+        ContentSection {
+            icon: "text_format"
+            shape: MaterialShape.Shape.Arrow
+            title: Translation.tr("Fonts")
+
+            GroupedList {
+                ConfigComboBox {
+                    Layout.fillWidth: true
+                    buttonIcon: "font_download"
+                    text: Translation.tr("Main font")
+                    fieldWidth: 260
+                    fixedWidth: true
+                    searchable: true
+                    model: SystemAppearance.fontOptions(Config.options.appearance.fonts.main)
+                    currentValue: Config.options.appearance.fonts.main
+                    onSelected: newValue => { Config.options.appearance.fonts.main = newValue }
+                }
+                ConfigComboBox {
+                    Layout.fillWidth: true
+                    buttonIcon: "123"
+                    text: Translation.tr("Numbers font")
+                    fieldWidth: 260
+                    fixedWidth: true
+                    searchable: true
+                    model: SystemAppearance.fontOptions(Config.options.appearance.fonts.numbers)
+                    currentValue: Config.options.appearance.fonts.numbers
+                    onSelected: newValue => { Config.options.appearance.fonts.numbers = newValue }
+                }
+                ConfigComboBox {
+                    Layout.fillWidth: true
+                    buttonIcon: "title"
+                    text: Translation.tr("Title font")
+                    fieldWidth: 260
+                    fixedWidth: true
+                    searchable: true
+                    model: SystemAppearance.fontOptions(Config.options.appearance.fonts.title)
+                    currentValue: Config.options.appearance.fonts.title
+                    onSelected: newValue => { Config.options.appearance.fonts.title = newValue }
+                }
+                ConfigComboBox {
+                    Layout.fillWidth: true
+                    buttonIcon: "space_bar"
+                    text: Translation.tr("Monospace font")
+                    fieldWidth: 260
+                    fixedWidth: true
+                    searchable: true
+                    model: SystemAppearance.fontOptions(Config.options.appearance.fonts.monospace)
+                    currentValue: Config.options.appearance.fonts.monospace
+                    onSelected: newValue => { Config.options.appearance.fonts.monospace = newValue }
+                }
+                ConfigComboBox {
+                    Layout.fillWidth: true
+                    buttonIcon: "emoticon"
+                    text: Translation.tr("Nerd Fonts icons")
+                    fieldWidth: 260
+                    fixedWidth: true
+                    searchable: true
+                    model: SystemAppearance.fontOptions(Config.options.appearance.fonts.iconNerd)
+                    currentValue: Config.options.appearance.fonts.iconNerd
+                    onSelected: newValue => { Config.options.appearance.fonts.iconNerd = newValue }
+                }
+                ConfigComboBox {
+                    Layout.fillWidth: true
+                    buttonIcon: "book_ribbon"
+                    text: Translation.tr("Reading font")
+                    fieldWidth: 260
+                    fixedWidth: true
+                    searchable: true
+                    model: SystemAppearance.fontOptions(Config.options.appearance.fonts.reading)
+                    currentValue: Config.options.appearance.fonts.reading
+                    onSelected: newValue => { Config.options.appearance.fonts.reading = newValue }
+                }
+                ConfigComboBox {
+                    Layout.fillWidth: true
+                    buttonIcon: "mood_heart"
+                    text: Translation.tr("Expressive font")
+                    fieldWidth: 260
+                    fixedWidth: true
+                    searchable: true
+                    model: SystemAppearance.fontOptions(Config.options.appearance.fonts.expressive)
+                    currentValue: Config.options.appearance.fonts.expressive
+                    onSelected: newValue => { Config.options.appearance.fonts.expressive = newValue }
+                }
+            }
+        }
+    }
+}

@@ -1,0 +1,13 @@
+[package]
+name = "zura-thumbnails"
+version = "0.1.0"
+edition = "2024"
+license = "GPL-3.0-only"
+publish = false
+
+[dependencies]
+libc = "0.2"
+md5 = "0.8.1"
+percent-encoding = "2.3.2"
+signal-hook = "0.3.18"
+tempfile = "3.27.0"

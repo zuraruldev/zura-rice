@@ -1,0 +1,22 @@
+translations/es_MX.json
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# Local profiles and generated state are not part of the source distribution.
+.env*
+config.json
+states.json
+zura-rice-states.json
+presets/
+/clipboard/
+/screenshots/
+*.qmlc
+*.log
+*.db
+*.sqlite*
+*.pem
+*.key
+
+/rust/target/
+*.profraw
